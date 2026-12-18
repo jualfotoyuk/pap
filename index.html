@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>JualFoto - Platform Jual Foto Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #f8fafc;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-nav-spacer { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .tap-btn:active { transform: scale(0.97); }
+    .modal-sheet {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 flex flex-col items-center shadow-xl min-w-[180px]">
+      <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-600 mb-3"></i>
+      <p id="loadingText" class="text-sm font-medium text-slate-700 text-center">Memproses...</p>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN (LOGIN & REGISTER) -->
+  <div id="authScreen" class="app-shell flex flex-col justify-center p-4">
+    <div class="bg-white w-full rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-indigo-600 px-6 py-7 text-white text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 flex items-center justify-center mb-3">
+          <i class="fa-solid fa-camera-retro text-3xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">JualFoto</h1>
+        <p class="text-indigo-100 text-xs mt-1">Verifikasi wajah, upload fotomu, ACC admin & dibayar ke rekening</p>
+      </div>
+
+      <div class="flex border-b border-slate-200 bg-slate-50/70">
+        <button onclick="switchAuthTab('login')" id="tabLogin" class="flex-1 py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white">Masuk</button>
+        <button onclick="switchAuthTab('register')" id="tabRegister" class="flex-1 py-3.5 text-sm font-semibold text-slate-500">Daftar Akun</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email</label>
+          <input type="email" id="loginEmail" required placeholder="nama@email.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base sm:text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+          <input type="password" id="loginPass" required placeholder="Masukkan password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base sm:text-sm" />
+        </div>
+        <button type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-sm shadow-sm">Masuk</button>
+        <p class="text-[11px] text-center text-slate-400">Admin default: admin@jualfoto.com / admin123</p>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegister(event)" class="p-5 space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+          <input type="text" id="regNama" required placeholder="Sesuai buku tabungan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input type="email" id="regEmail" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input type="password" id="regPass" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Bank / E-Wallet</label>
+            <input type="text" id="regBank" required placeholder="BCA / BRI / DANA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Rekening</label>
+            <input type="text" id="regRek" inputmode="numeric" required placeholder="1234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-xl"><i class="fa-solid fa-circle-info mr-1"></i> Setelah daftar & login, Anda wajib verifikasi wajah sebelum upload foto.</p>
+        <button type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-sm shadow-sm">Daftar Sekarang</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FACE VERIFICATION GATE SCREEN (USER BELUM TERVERIFIKASI) -->
+  <div id="faceGateScreen" class="hidden app-shell flex flex-col justify-center p-4">
+    <div class="bg-white w-full rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-amber-600 p-5 text-white text-center">
+        <i class="fa-solid fa-user-check text-3xl mb-1.5"></i>
+        <h2 class="text-xl font-bold">Verifikasi Wajah Wajib</h2>
+        <p class="text-amber-100 text-xs mt-1">Pastikan foto yang dijual adalah foto Anda sendiri</p>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
+          <p class="font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> Ketentuan Verifikasi:</p>
+          <p>1. Ambil foto selfie wajah Anda secara jelas.</p>
+          <p>2. Foto yang dijual harus foto milik Anda sendiri dan akan ditinjau admin bersama selfie ini.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center">
+            <video id="faceVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <img id="facePreview" class="w-full h-full object-cover hidden" alt="Hasil Selfie Verifikasi" />
+            <div id="facePlaceholder" class="text-center text-slate-400 p-4">
+              <i class="fa-solid fa-camera text-3xl mb-2"></i>
+              <p class="text-xs">Kamera belum aktif. Klik "Buka Kamera" atau pilih foto selfie.</p>
+            </div>
+          </div>
+          <canvas id="faceCanvas" class="hidden"></canvas>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="startFaceCamera()" class="tap-btn py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              <i class="fa-solid fa-video mr-1"></i>Buka Kamera
+            </button>
+            <label class="tap-btn py-3 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer text-center">
+              <i class="fa-solid fa-upload mr-1"></i>Pilih Foto
+              <input type="file" accept="image/*" capture="user" onchange="handleFaceFile(event)" class="hidden" />
+            </label>
+          </div>
+          <button type="button" id="btnSnapFace" onclick="captureFaceFromCamera()" class="tap-btn hidden w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+            <i class="fa-solid fa-camera mr-1.5"></i>Ambil Selfie Sekarang
+          </button>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="faceOwnershipCheck" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600" />
+          <span>Saya menyatakan bahwa foto-foto yang saya unggah dan jual di aplikasi ini adalah <b>foto milik saya sendiri</b> dan bukan milik orang lain.</span>
+        </label>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="logout()" class="tap-btn px-4 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Keluar</button>
+          <button type="button" onclick="submitFaceVerification()" class="tap-btn flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+            <i class="fa-solid fa-check-circle mr-1.5"></i>Verifikasi Wajah
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appScreen" class="hidden app-shell bottom-nav-spacer">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div class="min-w-0">
+          <h1 class="font-bold text-indigo-600 text-lg leading-none"><i class="fa-solid fa-camera-retro mr-1.5"></i>JualFoto</h1>
+          <p id="headerUserInfo" class="text-[11px] text-slate-500 mt-1 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="loadDashboard()" class="tap-btn w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600" title="Refresh">
+            <i class="fa-solid fa-rotate-right text-sm"></i>
+          </button>
+          <button onclick="logout()" class="tap-btn h-10 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3.5 space-y-4">
+      <section id="viewHome" class="space-y-3.5">
+        <div id="statsCards" class="grid grid-cols-3 gap-2.5"></div>
+        <div class="flex items-center justify-between px-0.5">
+          <h2 id="listTitle" class="font-bold text-slate-800 text-sm">Daftar Foto</h2>
+          <span id="photoCount" class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">0 foto</span>
+        </div>
+        <div id="photoList" class="space-y-3"></div>
+      </section>
+
+      <section id="viewUpload" class="hidden">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-base text-slate-800">Upload Foto Baru</h2>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">
+              <i class="fa-solid fa-user-check mr-1"></i>Terverifikasi
+            </span>
+          </div>
+          <form id="uploadForm" onsubmit="handleUpload(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih File Foto</label>
+              <input type="file" id="fotoFile" accept="image/*" required onchange="previewImage(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700" />
+              <img id="imgPreview" class="mt-3 rounded-xl max-h-60 w-full object-cover hidden border border-slate-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Deskripsi Singkat Foto</label>
+              <input type="text" id="fotoJudul" required placeholder="Contoh: Sunset di Pantai Pulau Merah" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+            </div>
+            <p class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl">
+              <i class="fa-solid fa-circle-info mr-1"></i> Nominal pembayaran akan ditentukan dan ditransfer oleh admin setelah foto di-ACC.
+            </p>
+            <label class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="uploadOwnPhotoCheck" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600" />
+              <span>Saya konfirmasi foto ini adalah foto saya sendiri dan siap diperiksa bersama foto selfie verifikasi wajah saya.</span>
+            </label>
+            <button type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-sm">
+              <i class="fa-solid fa-cloud-arrow-up mr-2"></i>Kirim Foto untuk ACC Admin
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section id="viewNotif" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-800 text-sm">Notifikasi & Status Foto</h2>
+          <button onclick="markAllRead()" class="text-xs text-indigo-600 font-bold py-1 px-2">Tandai dibaca</button>
+        </div>
+        <div id="notifList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="viewProfile" class="hidden">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-bold text-base text-slate-800">Profil & Rekening Pencairan</h2>
+          <div id="profileDetails" class="space-y-1 text-sm"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION (MOBILE FRIENDLY) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
+      <div class="max-w-[480px] mx-auto bg-white border-t border-slate-200 shadow-lg pointer-events-auto safe-bottom">
+        <div class="flex justify-around py-1.5">
+          <button onclick="switchTab('home')" id="navHome" class="tap-btn flex-1 flex flex-col items-center text-indigo-600 text-[11px] font-bold py-1.5">
+            <i class="fa-solid fa-images text-lg mb-0.5"></i><span>Foto</span>
+          </button>
+          <button onclick="switchTab('upload')" id="navUpload" class="tap-btn flex-1 flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
+            <i class="fa-solid fa-circle-plus text-lg mb-0.5"></i><span>Upload</span>
+          </button>
+          <button onclick="switchTab('notif')" id="navNotif" class="tap-btn flex-1 relative flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
+            <i class="fa-solid fa-bell text-lg mb-0.5"></i><span>Notifikasi</span>
+            <span id="notifBadge" class="hidden absolute top-0.5 right-[22%] bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full items-center justify-center">0</span>
+          </button>
+          <button onclick="switchTab('profile')" id="navProfile" class="tap-btn flex-1 flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
+            <i class="fa-solid fa-user text-lg mb-0.5"></i><span>Profil</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL ACC & BAYAR (ADMIN) -->
+  <div id="payModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-800">ACC & Bayar Foto</h3>
+        <button onclick="closePayModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="payModalInfo" class="bg-slate-50 p-3 rounded-xl text-xs space-y-1.5 border border-slate-200"></div>
+      <form onsubmit="submitPayment(event)" class="space-y-3">
+        <input type="hidden" id="payPhotoId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Dibayar (Rp) — Sesuai Keinginan Admin</label>
+          <input type="number" id="payNominal" inputmode="numeric" required min="1" placeholder="Masukkan nominal, misal: 25000" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500 text-base font-bold text-emerald-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Pembayaran (Opsional)</label>
+          <input type="text" id="payNote" placeholder="Contoh: Transfer via m-BCA berhasil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closePayModal()" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Konfirmasi Bayar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TIDAK ACC / TOLAK FOTO (ADMIN) -->
+  <div id="rejectModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-rose-600"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Tidak ACC Foto</h3>
+        <button onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="rejectModalInfo" class="bg-rose-50 p-3 rounded-xl text-xs text-rose-900 border border-rose-200 space-y-1"></div>
+      <form onsubmit="submitReject(event)" class="space-y-3">
+        <input type="hidden" id="rejectPhotoId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Cepat Alasan Tidak ACC:</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setQuickReason('Foto tidak sesuai dengan wajah verifikasi.')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">Wajah tidak sesuai</button>
+            <button type="button" onclick="setQuickReason('Foto buram atau kualitas kurang jelas.')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">Foto buram</button>
+            <button type="button" onclick="setQuickReason('Terindikasi bukan foto asli milik sendiri.')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">Bukan foto asli</button>
+            <button type="button" onclick="setQuickReason('Objek atau tema foto belum dibutuhkan.')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">Belum dibutuhkan</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Alasan Lengkap (Wajib diisi)</label>
+          <textarea id="rejectReason" required rows="3" placeholder="Tuliskan alasan mengapa foto ini tidak di-ACC..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-rose-500 text-sm resize-none"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeRejectModal()" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Kirim Penolakan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ================= KONFIGURASI =================
+    const API_URL = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT_ANDA';
+    // ===============================================
+
+    let currentUser = JSON.parse(localStorage.getItem('jualfoto_user') || 'null');
+    let selectedBase64 = '';
+    let selectedMime = '';
+    let selectedName = '';
+
+    let faceBase64 = '';
+    let faceMime = 'image/jpeg';
+    let cameraStream = null;
+
+    function showLoading(show, text = 'Memproses...') {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').textContent = text;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      return await res.json();
+    }
+
+    function stopFaceCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('faceVideo').classList.add('hidden');
+      document.getElementById('btnSnapFace').classList.add('hidden');
+    }
+
+    async function startFaceCamera() {
+      try {
+        stopFaceCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const video = document.getElementById('faceVideo');
+        video.srcObject = cameraStream;
+        video.classList.remove('hidden');
+        document.getElementById('facePreview').classList.add('hidden');
+        document.getElementById('facePlaceholder').classList.add('hidden');
+        document.getElementById('btnSnapFace').classList.remove('hidden');
+      } catch (err) {
+        alert('Kamera tidak dapat diakses. Silakan gunakan tombol "Pilih Foto" untuk mengambil/memilih selfie.');
+      }
+    }
+
+    function captureFaceFromCamera() {
+      const video = document.getElementById('faceVideo');
+      const canvas = document.getElementById('faceCanvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
+      faceMime = 'image/jpeg';
+
+      const img = document.getElementById('facePreview');
+      img.src = faceBase64;
+      img.classList.remove('hidden');
+      stopFaceCamera();
+    }
+
+    function handleFaceFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      faceMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        stopFaceCamera();
+        faceBase64 = evt.target.result;
+        const img = document.getElementById('facePreview');
+        img.src = faceBase64;
+        img.classList.remove('hidden');
+        document.getElementById('facePlaceholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitFaceVerification() {
+      if (!faceBase64) return alert('Silakan ambil atau pilih foto selfie wajah terlebih dahulu.');
+      if (!document.getElementById('faceOwnershipCheck').checked) {
+        return alert('Centang pernyataan kepemilikan foto terlebih dahulu.');
+      }
+
+      showLoading(true, 'Menyimpan verifikasi wajah...');
+      try {
+        const res = await apiCall({
+          action: 'verifyFace',
+          user_id: currentUser.id,
+          faceBase64: faceBase64,
+          faceMime: faceMime
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          currentUser.face_verified = true;
+          currentUser.face_photo_url = res.face_photo_url || '';
+          localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          enterApp();
+        }
+      } catch (err) {
+        alert('Gagal menyimpan verifikasi wajah.');
+      }
+      showLoading(false);
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'flex-1 py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white'
+        : 'flex-1 py-3.5 text-sm font-semibold text-slate-500';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'flex-1 py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white'
+        : 'flex-1 py-3.5 text-sm font-semibold text-slate-500';
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      showLoading(true, 'Mendaftarkan akun...');
+      try {
+        const res = await apiCall({
+          action: 'register',
+          nama: document.getElementById('regNama').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value,
+          nama_bank: document.getElementById('regBank').value,
+          no_rekening: document.getElementById('regRek').value
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          document.getElementById('registerForm').reset();
+          switchAuthTab('login');
+        }
+      } catch (err) { alert('Gagal terhubung ke server.'); }
+      showLoading(false);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      showLoading(true, 'Memeriksa akun...');
+      try {
+        const res = await apiCall({
+          action: 'login',
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPass').value
+        });
+        if (res.status === 'success') {
+          currentUser = res.user;
+          localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          enterApp();
+        } else {
+          alert(res.message);
+        }
+      } catch (err) { alert('Gagal terhubung ke server.'); }
+      showLoading(false);
+    }
+
+    function logout() {
+      stopFaceCamera();
+      localStorage.removeItem('jualfoto_user');
+      currentUser = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('faceGateScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function showFaceGate() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('faceGateScreen').classList.remove('hidden');
+    }
+
+    function enterApp() {
+      if (currentUser.role !== 'admin' && !currentUser.face_verified) {
+        showFaceGate();
+        return;
+      }
+
+      stopFaceCamera();
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('faceGateScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('headerUserInfo').textContent = `${currentUser.nama} • ${currentUser.role === 'admin' ? 'Admin' : 'Terverifikasi'}`;
+      document.getElementById('navUpload').classList.toggle('hidden', currentUser.role === 'admin');
+      document.getElementById('listTitle').textContent = currentUser.role === 'admin' ? 'Kelola Semua Foto' : 'Foto Saya';
+
+      const selfieRow = currentUser.face_photo_url
+        ? `<div class="pt-3"><span class="text-slate-500 text-xs block mb-1.5">Selfie Verifikasi Wajah</span><img src="${currentUser.face_photo_url}" class="w-24 h-24 rounded-2xl object-cover border border-slate-200" alt="Selfie Verifikasi" /></div>`
+        : '';
+
+      document.getElementById('profileDetails').innerHTML = `
+        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Nama</span><span class="font-semibold text-right">${escapeHtml(currentUser.nama)}</span></div>
+        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Email</span><span class="font-semibold text-right break-all">${escapeHtml(currentUser.email)}</span></div>
+        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Bank / E-Wallet</span><span class="font-semibold text-right">${escapeHtml(currentUser.nama_bank)}</span></div>
+        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">No. Rekening</span><span class="font-mono font-bold text-right">${escapeHtml(currentUser.no_rekening)}</span></div>
+        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Status Wajah</span><span class="font-bold text-emerald-600">${currentUser.face_verified ? 'Terverifikasi' : 'Belum'}</span></div>
+        ${selfieRow}
+      `;
+
+      switchTab('home');
+      loadDashboard();
+    }
+
+    function switchTab(tab) {
+      ['home', 'upload', 'notif', 'profile'].forEach(t => {
+        document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1));
+        navBtn.classList.toggle('text-indigo-600', t === tab);
+        navBtn.classList.toggle('font-bold', t === tab);
+        navBtn.classList.toggle('text-slate-500', t !== tab);
+      });
+    }
+
+    function previewImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedMime = file.type;
+      selectedName = file.name;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        selectedBase64 = evt.target.result;
+        const img = document.getElementById('imgPreview');
+        img.src = selectedBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      if (!selectedBase64) return alert('Pilih file foto terlebih dahulu!');
+      showLoading(true, 'Mengunggah foto ke server...');
+      try {
+        const res = await apiCall({
+          action: 'uploadPhoto',
+          user_id: currentUser.id,
+          user_nama: currentUser.nama,
+          user_bank: currentUser.nama_bank,
+          user_rek: currentUser.no_rekening,
+          judul: document.getElementById('fotoJudul').value,
+          base64Data: selectedBase64,
+          mimeType: selectedMime,
+          fileName: selectedName
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          document.getElementById('uploadForm').reset();
+          document.getElementById('imgPreview').classList.add('hidden');
+          selectedBase64 = '';
+          switchTab('home');
+          loadDashboard();
+        }
+      } catch (err) { alert('Gagal mengunggah foto.'); }
+      showLoading(false);
+    }
+
+    async function loadDashboard() {
+      showLoading(true, 'Memuat data...');
+      try {
+        const res = await apiCall({
+          action: 'getDashboard',
+          user_id: currentUser.id,
+          role: currentUser.role
+        });
+        if (res.status === 'success') {
+          if (currentUser.role !== 'admin' && res.face_verified === false) {
+            currentUser.face_verified = false;
+            localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+            showLoading(false);
+            showFaceGate();
+            return;
+          }
+          if (res.face_photo_url) {
+            currentUser.face_photo_url = res.face_photo_url;
+            localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          }
+          renderPhotos(res.photos || []);
+          renderNotifications(res.notifications || []);
+        }
+      } catch (err) { alert('Gagal memuat data.'); }
+      showLoading(false);
+    }
+
+    function renderPhotos(photos) {
+      document.getElementById('photoCount').textContent = `${photos.length} foto`;
+      const pending = photos.filter(p => p.status === 'Menunggu ACC').length;
+      const paid = photos.filter(p => p.status === 'Terjual & Dibayar');
+      const totalMoney = paid.reduce((sum, p) => sum + Number(p.nominal_dibayar || 0), 0);
+
+      document.getElementById('statsCards').innerHTML = `
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center shadow-sm">
+          <p class="text-[10px] text-slate-500 uppercase font-bold">Menunggu</p>
+          <p class="text-xl font-bold text-amber-600 mt-0.5">${pending}</p>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center shadow-sm">
+          <p class="text-[10px] text-slate-500 uppercase font-bold">Terjual</p>
+          <p class="text-xl font-bold text-emerald-600 mt-0.5">${paid.length}</p>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center shadow-sm">
+          <p class="text-[10px] text-slate-500 uppercase font-bold">${currentUser.role === 'admin' ? 'Dibayar' : 'Pendapatan'}</p>
+          <p class="text-[13px] font-bold text-indigo-600 mt-1.5 truncate">${formatRp(totalMoney)}</p>
+        </div>
+      `;
+
+      const list = document.getElementById('photoList');
+      if (photos.length === 0) {
+        list.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada foto yang diunggah.</div>`;
+        return;
+      }
+
+      list.innerHTML = photos.map(p => {
+        const badgeClass = p.status === 'Terjual & Dibayar'
+          ? 'bg-emerald-100 text-emerald-700'
+          : p.status === 'Ditolak'
+          ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-700';
+
+        const statusLabel = p.status === 'Ditolak' ? 'Tidak di-ACC' : p.status;
+        const safeJson = JSON.stringify(p).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+
+        const adminActions = (currentUser.role === 'admin' && p.status === 'Menunggu ACC') ? `
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button onclick="openPayModal(${safeJson})" class="tap-btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl">
+              <i class="fa-solid fa-check mr-1"></i>ACC & Bayar
+            </button>
+            <button onclick="openRejectModal(${safeJson})" class="tap-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold py-2.5 rounded-xl">
+              <i class="fa-solid fa-xmark mr-1"></i>Tidak ACC
+            </button>
+          </div>
+        ` : '';
+
+        const rejectNoteBox = (p.status === 'Ditolak' && p.catatan_admin) ? `
+          <div class="mt-2.5 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs text-rose-800">
+            <p class="font-bold text-[10px] uppercase text-rose-600 mb-0.5"><i class="fa-solid fa-comment-dots mr-1"></i>Alasan Tidak di-ACC:</p>
+            <p>${escapeHtml(p.catatan_admin)}</p>
+          </div>
+        ` : '';
+
+        const adminSellerInfo = currentUser.role === 'admin' ? `
+          <div class="mt-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px] text-slate-600 flex items-center gap-2.5">
+            ${p.face_photo_url ? `<img src="${p.face_photo_url}" class="w-11 h-11 rounded-xl object-cover border shrink-0" alt="Selfie Penjual" />` : ''}
+            <div class="min-w-0">
+              <p class="truncate font-bold text-slate-800">${escapeHtml(p.user_nama)}</p>
+              <p class="text-emerald-700 font-semibold text-[10px]"><i class="fa-solid fa-user-check mr-1"></i>Wajah Terverifikasi</p>
+              <p class="truncate">${escapeHtml(p.user_bank)}: <span class="font-mono font-bold text-slate-800">${escapeHtml(p.user_rek)}</span></p>
+            </div>
+          </div>
+        ` : '';
+
+        const statusDetail = p.status === 'Terjual & Dibayar'
+          ? `<p class="text-xs text-emerald-600 font-bold mt-1"><i class="fa-solid fa-money-bill-wave mr-1"></i>Dibayar: ${formatRp(p.nominal_dibayar)}</p>`
+          : (p.status === 'Menunggu ACC'
+              ? `<p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-clock mr-1 text-amber-500"></i>Menunggu ACC & penentuan bayaran admin</p>`
+              : '');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <img src="${p.image_url}" alt="${escapeHtml(p.judul)}" class="w-full h-52 object-cover bg-slate-100" />
+            <div class="p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-sm text-slate-800 leading-snug">${escapeHtml(p.judul)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeClass}">${statusLabel}</span>
+              </div>
+              ${statusDetail}
+              ${rejectNoteBox}
+              ${adminSellerInfo}
+              ${adminActions}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNotifications(notifs) {
+      const unread = notifs.filter(n => !n.is_read).length;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      badge.classList.toggle('flex', unread > 0);
+
+      const list = document.getElementById('notifList');
+      if (notifs.length === 0) {
+        list.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada notifikasi.</div>`;
+        return;
+      }
+
+      list.innerHTML = notifs.map(n => {
+        const isReject = String(n.pesan || '').toUpperCase().includes('TIDAK DI-ACC') || String(n.pesan || '').toLowerCase().includes('ditolak');
+        const boxStyle = n.is_read
+          ? 'bg-white border-slate-200'
+          : isReject
+            ? 'bg-rose-50 border-rose-200'
+            : 'bg-indigo-50 border-indigo-200';
+        return `
+          <div class="p-3.5 rounded-2xl border ${boxStyle}">
+            <p class="text-sm text-slate-800 ${n.is_read ? '' : 'font-semibold'} leading-relaxed">${escapeHtml(n.pesan)}</p>
+            <p class="text-[10px] text-slate-400 mt-1.5">${new Date(n.created_at).toLocaleString('id-ID')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPayModal(p) {
+      document.getElementById('payPhotoId').value = p.id;
+      document.getElementById('payNominal').value = '';
+      document.getElementById('payNote').value = '';
+      document.getElementById('payModalInfo').innerHTML = `
+        <p><b>Foto:</b> ${escapeHtml(p.judul)}</p>
+        <p><b>Penjual:</b> ${escapeHtml(p.user_nama)}</p>
+        <p><b>Transfer ke:</b> ${escapeHtml(p.user_bank)} — <span class="font-mono font-bold">${escapeHtml(p.user_rek)}</span></p>
+        ${p.face_photo_url ? `<div class="pt-1.5 flex items-center gap-2"><img src="${p.face_photo_url}" class="w-12 h-12 rounded-xl object-cover border" alt="Selfie Penjual" /><span>Selfie verifikasi penjual</span></div>` : ''}
+      `;
+      const m = document.getElementById('payModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePayModal() {
+      const m = document.getElementById('payModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function submitPayment(e) {
+      e.preventDefault();
+      const nominal = Number(document.getElementById('payNominal').value);
+      if (!nominal || nominal <= 0) return alert('Masukkan nominal pembayaran yang valid.');
+
+      showLoading(true, 'Mengirim konfirmasi & notifikasi...');
+      try {
+        const res = await apiCall({
+          action: 'approveAndPay',
+          photo_id: document.getElementById('payPhotoId').value,
+          nominal_dibayar: nominal,
+          catatan_admin: document.getElementById('payNote').value
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          closePayModal();
+          loadDashboard();
+        }
+      } catch (err) { alert('Gagal menyimpan pembayaran.'); }
+      showLoading(false);
+    }
+
+    function openRejectModal(p) {
+      document.getElementById('rejectPhotoId').value = p.id;
+      document.getElementById('rejectReason').value = '';
+      document.getElementById('rejectModalInfo').innerHTML = `
+        <p><b>Foto:</b> ${escapeHtml(p.judul)}</p>
+        <p><b>Penjual:</b> ${escapeHtml(p.user_nama)}</p>
+      `;
+      const m = document.getElementById('rejectModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeRejectModal() {
+      const m = document.getElementById('rejectModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setQuickReason(text) {
+      document.getElementById('rejectReason').value = text;
+    }
+
+    async function submitReject(e) {
+      e.preventDefault();
+      const alasan = document.getElementById('rejectReason').value.trim();
+      if (!alasan) return alert('Alasan tidak ACC wajib diisi.');
+
+      showLoading(true, 'Mengirim penolakan & alasan...');
+      try {
+        const res = await apiCall({
+          action: 'rejectPhoto',
+          photo_id: document.getElementById('rejectPhotoId').value,
+          catatan_admin: alasan
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          closeRejectModal();
+          loadDashboard();
+        }
+      } catch (err) { alert('Gagal menolak foto.'); }
+      showLoading(false);
+    }
+
+    async function markAllRead() {
+      showLoading(true, 'Memperbarui notifikasi...');
+      await apiCall({ action: 'markNotifRead', user_id: currentUser.id });
+      loadDashboard();
+    }
+
+    if (currentUser) enterApp();
+  </script>
+</body>
+</html>
