@@ -23,9 +23,7 @@
     .bottom-nav-spacer { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
     .tap-btn:active { transform: scale(0.97); }
-    .modal-sheet {
-      animation: slideUp 0.22s ease-out;
-    }
+    .modal-sheet { animation: slideUp 0.22s ease-out; max-height: 92dvh; overflow-y: auto; }
     @keyframes slideUp {
       from { transform: translateY(24px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -68,7 +66,7 @@
           <input type="password" id="loginPass" required placeholder="Masukkan password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base sm:text-sm" />
         </div>
         <button type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-sm shadow-sm">Masuk</button>
-       
+        <p class="text-[11px] text-center text-slate-400">Admin default: admin@jualfoto.com / admin123</p>
       </form>
 
       <form id="registerForm" onsubmit="handleRegister(event)" class="p-5 space-y-3.5 hidden">
@@ -82,7 +80,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-          <input type="password" id="regPass" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          <input type="password" id="regPass" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -94,13 +92,13 @@
             <input type="text" id="regRek" inputmode="numeric" required placeholder="1234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
         </div>
-        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-xl"><i class="fa-solid fa-circle-info mr-1"></i> Setelah daftar & login, Anda wajib verifikasi wajah sebelum upload foto.</p>
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-xl"><i class="fa-solid fa-circle-info mr-1"></i> Setelah daftar & login, Anda wajib verifikasi wajah sebelum upload foto. Rekening lain bisa ditambahkan di menu Profil.</p>
         <button type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition text-sm shadow-sm">Daftar Sekarang</button>
       </form>
     </div>
   </div>
 
-  <!-- FACE VERIFICATION GATE SCREEN (USER BELUM TERVERIFIKASI) -->
+  <!-- FACE VERIFICATION GATE SCREEN -->
   <div id="faceGateScreen" class="hidden app-shell flex flex-col justify-center p-4">
     <div class="bg-white w-full rounded-3xl shadow-md border border-slate-200 overflow-hidden">
       <div class="bg-amber-600 p-5 text-white text-center">
@@ -176,6 +174,7 @@
     </header>
 
     <main class="p-3.5 space-y-4">
+      <!-- BERANDA / DAFTAR FOTO -->
       <section id="viewHome" class="space-y-3.5">
         <div id="statsCards" class="grid grid-cols-3 gap-2.5"></div>
         <div class="flex items-center justify-between px-0.5">
@@ -185,6 +184,7 @@
         <div id="photoList" class="space-y-3"></div>
       </section>
 
+      <!-- UPLOAD -->
       <section id="viewUpload" class="hidden">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex items-center justify-between gap-2">
@@ -193,6 +193,7 @@
               <i class="fa-solid fa-user-check mr-1"></i>Terverifikasi
             </span>
           </div>
+          <div id="uploadAccountInfo"></div>
           <form id="uploadForm" onsubmit="handleUpload(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih File Foto</label>
@@ -201,7 +202,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Deskripsi Singkat Foto</label>
-              <input type="text" id="fotoJudul" required placeholder="Contoh: Mau Kondangan Nih" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+              <input type="text" id="fotoJudul" required placeholder="Contoh: Sunset di Pantai Pulau Merah" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
             </div>
             <p class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl">
               <i class="fa-solid fa-circle-info mr-1"></i> Nominal pembayaran akan ditentukan dan ditransfer oleh admin setelah foto di-ACC.
@@ -217,6 +218,47 @@
         </div>
       </section>
 
+      <!-- CHAT -->
+      <section id="viewChat" class="hidden space-y-3">
+        <!-- Daftar percakapan (khusus admin) -->
+        <div id="chatThreadsBox" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-comments mr-1.5 text-indigo-600"></i>Chat dari User</h2>
+            <button onclick="loadThreads(false)" class="text-xs text-indigo-600 font-bold py-1 px-2"><i class="fa-solid fa-rotate-right mr-1"></i>Muat ulang</button>
+          </div>
+          <div id="chatThreadList" class="space-y-2"></div>
+        </div>
+
+        <!-- Percakapan -->
+        <div id="chatConvBox" class="hidden space-y-2.5">
+          <div class="flex items-center gap-2">
+            <button id="chatBackBtn" onclick="closeThread()" class="hidden tap-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-600 shrink-0"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="min-w-0">
+              <h2 id="chatConvTitle" class="font-bold text-slate-800 text-sm truncate">Chat dengan Admin</h2>
+              <p id="chatConvSub" class="text-[11px] text-slate-500">Ajukan pengembalian foto atau uang di sini.</p>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="bg-slate-100 rounded-2xl border border-slate-200 p-3 space-y-2.5 h-[50vh] overflow-y-auto"></div>
+
+          <form id="chatForm" onsubmit="handleSendChat(event)" class="bg-white p-3 rounded-2xl border border-slate-200 space-y-2.5">
+            <div id="chatUserFields" class="grid grid-cols-2 gap-2">
+              <select id="chatKategori" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                <option value="Pengembalian Foto">Pengembalian Foto</option>
+                <option value="Pengembalian Uang">Pengembalian Uang</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <select id="chatPhotoRef" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-indigo-500 bg-white"></select>
+            </div>
+            <div class="flex items-end gap-2">
+              <textarea id="chatInput" rows="2" maxlength="1000" required placeholder="Tulis pesan..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+              <button type="submit" class="tap-btn h-11 w-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- NOTIFIKASI -->
       <section id="viewNotif" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-slate-800 text-sm">Notifikasi & Status Foto</h2>
@@ -225,15 +267,34 @@
         <div id="notifList" class="space-y-2.5"></div>
       </section>
 
-      <section id="viewProfile" class="hidden">
+      <!-- PROFIL -->
+      <section id="viewProfile" class="hidden space-y-3.5">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <h2 class="font-bold text-base text-slate-800">Profil & Rekening Pencairan</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-base text-slate-800">Profil</h2>
+            <button onclick="openProfileModal()" class="tap-btn px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">
+              <i class="fa-solid fa-pen mr-1"></i>Edit Profil
+            </button>
+          </div>
           <div id="profileDetails" class="space-y-1 text-sm"></div>
+        </div>
+
+        <div id="accountsCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base text-slate-800">Rekening Pembayaran</h2>
+              <p class="text-[11px] text-slate-500">Pilih satu rekening yang dipakai admin untuk transfer.</p>
+            </div>
+            <button onclick="openAccModal()" class="tap-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+              <i class="fa-solid fa-plus mr-1"></i>Tambah
+            </button>
+          </div>
+          <div id="accountsList" class="space-y-2.5"></div>
         </div>
       </section>
     </main>
 
-    <!-- FIXED BOTTOM NAVIGATION (MOBILE FRIENDLY) -->
+    <!-- FIXED BOTTOM NAVIGATION -->
     <nav class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
       <div class="max-w-[480px] mx-auto bg-white border-t border-slate-200 shadow-lg pointer-events-auto safe-bottom">
         <div class="flex justify-around py-1.5">
@@ -243,9 +304,13 @@
           <button onclick="switchTab('upload')" id="navUpload" class="tap-btn flex-1 flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
             <i class="fa-solid fa-circle-plus text-lg mb-0.5"></i><span>Upload</span>
           </button>
+          <button onclick="switchTab('chat')" id="navChat" class="tap-btn flex-1 relative flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
+            <i class="fa-solid fa-comments text-lg mb-0.5"></i><span>Chat</span>
+            <span id="chatBadge" class="hidden absolute top-0.5 right-[22%] bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full items-center justify-center">0</span>
+          </button>
           <button onclick="switchTab('notif')" id="navNotif" class="tap-btn flex-1 relative flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
             <i class="fa-solid fa-bell text-lg mb-0.5"></i><span>Notifikasi</span>
-            <span id="notifBadge" class="hidden absolute top-0.5 right-[22%] bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full items-center justify-center">0</span>
+            <span id="notifBadge" class="hidden absolute top-0.5 right-[18%] bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full items-center justify-center">0</span>
           </button>
           <button onclick="switchTab('profile')" id="navProfile" class="tap-btn flex-1 flex flex-col items-center text-slate-500 text-[11px] font-semibold py-1.5">
             <i class="fa-solid fa-user text-lg mb-0.5"></i><span>Profil</span>
@@ -255,12 +320,74 @@
     </nav>
   </div>
 
+  <!-- MODAL EDIT PROFIL -->
+  <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-800">Edit Profil</h3>
+        <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+          <input type="text" id="pfNama" required maxlength="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input type="email" id="pfEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div class="border-t border-slate-100 pt-3 space-y-3">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Ganti Password (opsional)</p>
+          <input type="password" id="pfPassLama" autocomplete="current-password" placeholder="Password lama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          <input type="password" id="pfPassBaru" autocomplete="new-password" placeholder="Password baru (min. 6 karakter)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('profileModal')" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT REKENING -->
+  <div id="accModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 id="accModalTitle" class="font-bold text-lg text-slate-800">Tambah Rekening</h3>
+        <button onclick="closeModal('accModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitAccount(event)" class="space-y-3">
+        <input type="hidden" id="accId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Bank / E-Wallet</label>
+          <input type="text" id="accBank" required maxlength="40" placeholder="BCA / BRI / DANA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Rekening</label>
+          <input type="text" id="accRek" required inputmode="numeric" placeholder="1234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Atas Nama</label>
+          <input type="text" id="accAtas" maxlength="60" placeholder="Nama pemilik rekening" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        </div>
+        <label class="flex items-center gap-2.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="accPrimary" class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+          <span>Jadikan rekening untuk menerima pembayaran</span>
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('accModal')" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL ACC & BAYAR (ADMIN) -->
   <div id="payModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-lg text-slate-800">ACC & Bayar Foto</h3>
-        <button onclick="closePayModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('payModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="payModalInfo" class="bg-slate-50 p-3 rounded-xl text-xs space-y-1.5 border border-slate-200"></div>
       <form onsubmit="submitPayment(event)" class="space-y-3">
@@ -274,7 +401,7 @@
           <input type="text" id="payNote" placeholder="Contoh: Transfer via m-BCA berhasil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none text-sm" />
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closePayModal()" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="button" onclick="closeModal('payModal')" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
           <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Konfirmasi Bayar</button>
         </div>
       </form>
@@ -286,7 +413,7 @@
     <div class="modal-sheet bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-lg text-rose-600"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Tidak ACC Foto</h3>
-        <button onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('rejectModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="rejectModalInfo" class="bg-rose-50 p-3 rounded-xl text-xs text-rose-900 border border-rose-200 space-y-1"></div>
       <form onsubmit="submitReject(event)" class="space-y-3">
@@ -305,7 +432,7 @@
           <textarea id="rejectReason" required rows="3" placeholder="Tuliskan alasan mengapa foto ini tidak di-ACC..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-rose-500 text-sm resize-none"></textarea>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeRejectModal()" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
+          <button type="button" onclick="closeModal('rejectModal')" class="tap-btn flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">Batal</button>
           <button type="submit" class="tap-btn flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Kirim Penolakan</button>
         </div>
       </form>
@@ -314,7 +441,7 @@
 
   <script>
     // ================= KONFIGURASI =================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzlG64ro0Im5bV_DbbaV_0OwEWdcfKvOHJsncfb4R0fSIrrt5x-sRKcjpqPTFUtG0Bl/exec';
+    const API_URL = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT_ANDA';
     // ===============================================
 
     let currentUser = JSON.parse(localStorage.getItem('jualfoto_user') || 'null');
@@ -326,6 +453,14 @@
     let faceMime = 'image/jpeg';
     let cameraStream = null;
 
+    let accounts = [];
+    let currentTab = 'home';
+    let chatThreadId = null;   // hanya dipakai admin (user yang sedang dibuka)
+    let lastChatSig = '';
+    let pollTimer = null;
+    let authAlerted = false;
+
+    // ---------- Helper umum ----------
     function showLoading(show, text = 'Memproses...') {
       const el = document.getElementById('loadingOverlay');
       document.getElementById('loadingText').textContent = text;
@@ -333,28 +468,78 @@
       el.classList.toggle('flex', show);
     }
 
-    function formatRp(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
+    function formatRp(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function maskRek(rek) {
+      const s = String(rek || '');
+      return s.length > 4 ? '••••' + s.slice(-4) : s;
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveUser() {
+      localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+    }
+
+    // Semua request (selain login/register) otomatis membawa id + token sesi
     async function apiCall(payload) {
+      const body = Object.assign({}, payload);
+      if (currentUser) {
+        body.auth_id = currentUser.id;
+        body.token = currentUser.token;
+      }
       const res = await fetch(API_URL, {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }
       });
-      return await res.json();
+      const data = await res.json();
+      if (data && data.code === 'AUTH') {
+        forceLogout(data.message);
+        const err = new Error('AUTH');
+        err.isAuth = true;
+        throw err;
+      }
+      return data;
     }
 
+    function forceLogout(msg) {
+      showLoading(false);
+      logout();
+      if (!authAlerted) {
+        authAlerted = true;
+        alert(msg || 'Sesi berakhir. Silakan login kembali.');
+        setTimeout(() => { authAlerted = false; }, 1500);
+      }
+    }
+
+    function notifyError(err, fallback) {
+      if (err && err.isAuth) return;
+      alert(fallback);
+    }
+
+    // ---------- Kamera verifikasi wajah ----------
     function stopFaceCamera() {
       if (cameraStream) {
         cameraStream.getTracks().forEach(t => t.stop());
@@ -384,8 +569,7 @@
       const canvas = document.getElementById('faceCanvas');
       canvas.width = video.videoWidth || 640;
       canvas.height = video.videoHeight || 480;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
       faceMime = 'image/jpeg';
 
@@ -419,25 +603,19 @@
 
       showLoading(true, 'Menyimpan verifikasi wajah...');
       try {
-        const res = await apiCall({
-          action: 'verifyFace',
-          user_id: currentUser.id,
-          faceBase64: faceBase64,
-          faceMime: faceMime
-        });
+        const res = await apiCall({ action: 'verifyFace', faceBase64: faceBase64, faceMime: faceMime });
         alert(res.message);
         if (res.status === 'success') {
           currentUser.face_verified = true;
           currentUser.face_photo_url = res.face_photo_url || '';
-          localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          saveUser();
           enterApp();
         }
-      } catch (err) {
-        alert('Gagal menyimpan verifikasi wajah.');
-      }
+      } catch (err) { notifyError(err, 'Gagal menyimpan verifikasi wajah.'); }
       showLoading(false);
     }
 
+    // ---------- Auth ----------
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -467,7 +645,7 @@
           document.getElementById('registerForm').reset();
           switchAuthTab('login');
         }
-      } catch (err) { alert('Gagal terhubung ke server.'); }
+      } catch (err) { notifyError(err, 'Gagal terhubung ke server.'); }
       showLoading(false);
     }
 
@@ -475,6 +653,7 @@
       e.preventDefault();
       showLoading(true, 'Memeriksa akun...');
       try {
+        currentUser = null; // pastikan tidak membawa token lama saat login
         const res = await apiCall({
           action: 'login',
           email: document.getElementById('loginEmail').value,
@@ -482,19 +661,22 @@
         });
         if (res.status === 'success') {
           currentUser = res.user;
-          localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          saveUser();
           enterApp();
         } else {
           alert(res.message);
         }
-      } catch (err) { alert('Gagal terhubung ke server.'); }
+      } catch (err) { notifyError(err, 'Gagal terhubung ke server.'); }
       showLoading(false);
     }
 
     function logout() {
       stopFaceCamera();
+      stopPolling();
       localStorage.removeItem('jualfoto_user');
       currentUser = null;
+      accounts = [];
+      chatThreadId = null;
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('faceGateScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
@@ -504,6 +686,11 @@
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('faceGateScreen').classList.remove('hidden');
+    }
+
+    function updateHeader() {
+      document.getElementById('headerUserInfo').textContent =
+        `${currentUser.nama} • ${currentUser.role === 'admin' ? 'Admin' : 'Terverifikasi'}`;
     }
 
     function enterApp() {
@@ -516,37 +703,32 @@
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('faceGateScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('headerUserInfo').textContent = `${currentUser.nama} • ${currentUser.role === 'admin' ? 'Admin' : 'Terverifikasi'}`;
+      updateHeader();
       document.getElementById('navUpload').classList.toggle('hidden', currentUser.role === 'admin');
       document.getElementById('listTitle').textContent = currentUser.role === 'admin' ? 'Kelola Semua Foto' : 'Foto Saya';
 
-      const selfieRow = currentUser.face_photo_url
-        ? `<div class="pt-3"><span class="text-slate-500 text-xs block mb-1.5">Selfie Verifikasi Wajah</span><img src="${currentUser.face_photo_url}" class="w-24 h-24 rounded-2xl object-cover border border-slate-200" alt="Selfie Verifikasi" /></div>`
-        : '';
-
-      document.getElementById('profileDetails').innerHTML = `
-        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Nama</span><span class="font-semibold text-right">${escapeHtml(currentUser.nama)}</span></div>
-        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Email</span><span class="font-semibold text-right break-all">${escapeHtml(currentUser.email)}</span></div>
-        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Bank / E-Wallet</span><span class="font-semibold text-right">${escapeHtml(currentUser.nama_bank)}</span></div>
-        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">No. Rekening</span><span class="font-mono font-bold text-right">${escapeHtml(currentUser.no_rekening)}</span></div>
-        <div class="flex justify-between py-2.5 border-b border-slate-100"><span class="text-slate-500">Status Wajah</span><span class="font-bold text-emerald-600">${currentUser.face_verified ? 'Terverifikasi' : 'Belum'}</span></div>
-        ${selfieRow}
-      `;
-
+      renderProfile();
+      renderUploadAccount();
       switchTab('home');
       loadDashboard();
+      startPolling();
     }
 
     function switchTab(tab) {
-      ['home', 'upload', 'notif', 'profile'].forEach(t => {
-        document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1));
+      currentTab = tab;
+      ['home', 'upload', 'chat', 'notif', 'profile'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('view' + cap).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById('nav' + cap);
         navBtn.classList.toggle('text-indigo-600', t === tab);
         navBtn.classList.toggle('font-bold', t === tab);
         navBtn.classList.toggle('text-slate-500', t !== tab);
       });
+      if (tab === 'chat') openChatTab();
+      if (tab === 'upload') renderUploadAccount();
     }
 
+    // ---------- Upload foto ----------
     function previewImage(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -562,17 +744,35 @@
       reader.readAsDataURL(file);
     }
 
+    function renderUploadAccount() {
+      const el = document.getElementById('uploadAccountInfo');
+      if (!el) return;
+      const prim = accounts.find(a => a.is_primary) || accounts[0];
+      el.innerHTML = prim
+        ? `<div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
+             <div class="min-w-0">
+               <p class="font-bold"><i class="fa-solid fa-building-columns mr-1"></i>Dibayar ke rekening:</p>
+               <p class="truncate">${escapeHtml(prim.nama_bank)} <span class="font-mono font-bold">${escapeHtml(maskRek(prim.no_rekening))}</span>${prim.atas_nama ? ' a.n. ' + escapeHtml(prim.atas_nama) : ''}</p>
+             </div>
+             <button type="button" onclick="switchTab('profile')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-bold shrink-0">Ganti</button>
+           </div>`
+        : `<div class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800">
+             <p class="font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Belum ada rekening pembayaran.</p>
+             <button type="button" onclick="switchTab('profile')" class="tap-btn px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-700 font-bold shrink-0">Tambah</button>
+           </div>`;
+    }
+
     async function handleUpload(e) {
       e.preventDefault();
       if (!selectedBase64) return alert('Pilih file foto terlebih dahulu!');
+      if (accounts.length === 0) {
+        alert('Tambahkan rekening pembayaran terlebih dahulu di menu Profil.');
+        return switchTab('profile');
+      }
       showLoading(true, 'Mengunggah foto ke server...');
       try {
         const res = await apiCall({
           action: 'uploadPhoto',
-          user_id: currentUser.id,
-          user_nama: currentUser.nama,
-          user_bank: currentUser.nama_bank,
-          user_rek: currentUser.no_rekening,
           judul: document.getElementById('fotoJudul').value,
           base64Data: selectedBase64,
           mimeType: selectedMime,
@@ -586,35 +786,50 @@
           switchTab('home');
           loadDashboard();
         }
-      } catch (err) { alert('Gagal mengunggah foto.'); }
+      } catch (err) { notifyError(err, 'Gagal mengunggah foto.'); }
       showLoading(false);
     }
 
+    // ---------- Dashboard ----------
     async function loadDashboard() {
       showLoading(true, 'Memuat data...');
       try {
-        const res = await apiCall({
-          action: 'getDashboard',
-          user_id: currentUser.id,
-          role: currentUser.role
-        });
+        const res = await apiCall({ action: 'getDashboard' });
         if (res.status === 'success') {
           if (currentUser.role !== 'admin' && res.face_verified === false) {
             currentUser.face_verified = false;
-            localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+            saveUser();
             showLoading(false);
             showFaceGate();
             return;
           }
-          if (res.face_photo_url) {
-            currentUser.face_photo_url = res.face_photo_url;
-            localStorage.setItem('jualfoto_user', JSON.stringify(currentUser));
+          if (res.face_photo_url) currentUser.face_photo_url = res.face_photo_url;
+          if (res.profile) {
+            currentUser.nama = res.profile.nama;
+            currentUser.email = res.profile.email;
           }
+          accounts = res.accounts || [];
+          syncPrimaryToUser();
+          saveUser();
+
+          updateHeader();
+          renderProfile();
+          renderUploadAccount();
           renderPhotos(res.photos || []);
           renderNotifications(res.notifications || []);
+          if (currentUser.role !== 'admin') populateChatPhotoSelect(res.photos || []);
+          setChatBadge(res.chat_unread || 0);
+        } else if (res.message) {
+          alert(res.message);
         }
-      } catch (err) { alert('Gagal memuat data.'); }
+      } catch (err) { notifyError(err, 'Gagal memuat data.'); }
       showLoading(false);
+    }
+
+    function syncPrimaryToUser() {
+      const prim = accounts.find(a => a.is_primary) || accounts[0];
+      currentUser.nama_bank = prim ? prim.nama_bank : '';
+      currentUser.no_rekening = prim ? prim.no_rekening : '';
     }
 
     function renderPhotos(photos) {
@@ -672,13 +887,17 @@
           </div>
         ` : '';
 
+        const rekLine = p.no_account
+          ? `<p class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Penjual belum punya rekening aktif</p>`
+          : `<p class="truncate">${escapeHtml(p.user_bank)}: <span class="font-mono font-bold text-slate-800">${escapeHtml(p.user_rek)}</span>${p.user_atas_nama ? ' a.n. ' + escapeHtml(p.user_atas_nama) : ''}</p>`;
+
         const adminSellerInfo = currentUser.role === 'admin' ? `
           <div class="mt-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px] text-slate-600 flex items-center gap-2.5">
-            ${p.face_photo_url ? `<img src="${p.face_photo_url}" class="w-11 h-11 rounded-xl object-cover border shrink-0" alt="Selfie Penjual" />` : ''}
+            ${p.face_photo_url ? `<img src="${escapeHtml(p.face_photo_url)}" class="w-11 h-11 rounded-xl object-cover border shrink-0" alt="Selfie Penjual" />` : ''}
             <div class="min-w-0">
               <p class="truncate font-bold text-slate-800">${escapeHtml(p.user_nama)}</p>
               <p class="text-emerald-700 font-semibold text-[10px]"><i class="fa-solid fa-user-check mr-1"></i>Wajah Terverifikasi</p>
-              <p class="truncate">${escapeHtml(p.user_bank)}: <span class="font-mono font-bold text-slate-800">${escapeHtml(p.user_rek)}</span></p>
+              ${rekLine}
             </div>
           </div>
         ` : '';
@@ -691,7 +910,7 @@
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <img src="${p.image_url}" alt="${escapeHtml(p.judul)}" class="w-full h-52 object-cover bg-slate-100" />
+            <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.judul)}" class="w-full h-52 object-cover bg-slate-100" />
             <div class="p-3.5">
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-bold text-sm text-slate-800 leading-snug">${escapeHtml(p.judul)}</h3>
@@ -724,37 +943,189 @@
         const isReject = String(n.pesan || '').toUpperCase().includes('TIDAK DI-ACC') || String(n.pesan || '').toLowerCase().includes('ditolak');
         const boxStyle = n.is_read
           ? 'bg-white border-slate-200'
-          : isReject
-            ? 'bg-rose-50 border-rose-200'
-            : 'bg-indigo-50 border-indigo-200';
+          : isReject ? 'bg-rose-50 border-rose-200' : 'bg-indigo-50 border-indigo-200';
         return `
           <div class="p-3.5 rounded-2xl border ${boxStyle}">
             <p class="text-sm text-slate-800 ${n.is_read ? '' : 'font-semibold'} leading-relaxed">${escapeHtml(n.pesan)}</p>
-            <p class="text-[10px] text-slate-400 mt-1.5">${new Date(n.created_at).toLocaleString('id-ID')}</p>
+            <p class="text-[10px] text-slate-400 mt-1.5">${fmtTime(n.created_at)}</p>
           </div>
         `;
       }).join('');
     }
 
+    async function markAllRead() {
+      showLoading(true, 'Memperbarui notifikasi...');
+      try {
+        await apiCall({ action: 'markNotifRead' });
+      } catch (err) { notifyError(err, 'Gagal memperbarui notifikasi.'); }
+      loadDashboard();
+    }
+
+    // ---------- Profil & Rekening ----------
+    function renderProfile() {
+      if (!currentUser) return;
+      const isAdmin = currentUser.role === 'admin';
+
+      const selfieRow = currentUser.face_photo_url
+        ? `<div class="pt-3"><span class="text-slate-500 text-xs block mb-1.5">Selfie Verifikasi Wajah</span><img src="${escapeHtml(currentUser.face_photo_url)}" class="w-24 h-24 rounded-2xl object-cover border border-slate-200" alt="Selfie Verifikasi" /></div>`
+        : '';
+
+      document.getElementById('profileDetails').innerHTML = `
+        <div class="flex justify-between gap-3 py-2.5 border-b border-slate-100"><span class="text-slate-500">Nama</span><span class="font-semibold text-right">${escapeHtml(currentUser.nama)}</span></div>
+        <div class="flex justify-between gap-3 py-2.5 border-b border-slate-100"><span class="text-slate-500">Email</span><span class="font-semibold text-right break-all">${escapeHtml(currentUser.email)}</span></div>
+        <div class="flex justify-between gap-3 py-2.5 border-b border-slate-100"><span class="text-slate-500">Status</span><span class="font-bold text-emerald-600">${isAdmin ? 'Admin' : (currentUser.face_verified ? 'Wajah Terverifikasi' : 'Belum Verifikasi')}</span></div>
+        ${selfieRow}
+      `;
+
+      document.getElementById('accountsCard').classList.toggle('hidden', isAdmin);
+      if (isAdmin) return;
+
+      const list = document.getElementById('accountsList');
+      if (accounts.length === 0) {
+        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-5 border border-dashed border-slate-300 rounded-xl">Belum ada rekening. Tambahkan agar bisa dibayar.</div>`;
+        return;
+      }
+
+      list.innerHTML = accounts.map(a => {
+        const id = escapeHtml(a.id);
+        return `
+          <div class="p-3 rounded-xl border ${a.is_primary ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-800">${escapeHtml(a.nama_bank)}</p>
+                <p class="font-mono text-sm text-slate-700 break-all">${escapeHtml(a.no_rekening)}</p>
+                ${a.atas_nama ? `<p class="text-[11px] text-slate-500">a.n. ${escapeHtml(a.atas_nama)}</p>` : ''}
+              </div>
+              ${a.is_primary ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0"><i class="fa-solid fa-check mr-1"></i>Dipakai bayar</span>` : ''}
+            </div>
+            <div class="flex gap-2 mt-2.5">
+              ${a.is_primary ? '' : `<button onclick="useAccount('${id}')" class="tap-btn flex-1 py-2 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Pakai untuk bayar</button>`}
+              <button onclick="openAccModal('${id}')" class="tap-btn ${a.is_primary ? 'flex-1' : ''} px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+              <button onclick="removeAccount('${id}')" class="tap-btn ${a.is_primary ? 'flex-1' : ''} px-3 py-2 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProfileModal() {
+      document.getElementById('pfNama').value = currentUser.nama || '';
+      document.getElementById('pfEmail').value = currentUser.email || '';
+      document.getElementById('pfPassLama').value = '';
+      document.getElementById('pfPassBaru').value = '';
+      openModal('profileModal');
+    }
+
+    async function submitProfile(e) {
+      e.preventDefault();
+      const passBaru = document.getElementById('pfPassBaru').value;
+      const passLama = document.getElementById('pfPassLama').value;
+      if (passBaru && !passLama) return alert('Isi password lama untuk mengganti password.');
+
+      showLoading(true, 'Menyimpan profil...');
+      try {
+        const res = await apiCall({
+          action: 'updateProfile',
+          nama: document.getElementById('pfNama').value,
+          email: document.getElementById('pfEmail').value,
+          password_lama: passLama,
+          password_baru: passBaru
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          currentUser.nama = res.user.nama;
+          currentUser.email = res.user.email;
+          if (res.user.token) currentUser.token = res.user.token;
+          saveUser();
+          updateHeader();
+          renderProfile();
+          closeModal('profileModal');
+        }
+      } catch (err) { notifyError(err, 'Gagal menyimpan profil.'); }
+      showLoading(false);
+    }
+
+    function openAccModal(id) {
+      const acc = id ? accounts.find(a => a.id === id) : null;
+      document.getElementById('accModalTitle').textContent = acc ? 'Edit Rekening' : 'Tambah Rekening';
+      document.getElementById('accId').value = acc ? acc.id : '';
+      document.getElementById('accBank').value = acc ? acc.nama_bank : '';
+      document.getElementById('accRek').value = acc ? acc.no_rekening : '';
+      document.getElementById('accAtas').value = acc ? acc.atas_nama : (currentUser.nama || '');
+      const chk = document.getElementById('accPrimary');
+      chk.checked = acc ? acc.is_primary : accounts.length === 0;
+      chk.disabled = !!(acc && acc.is_primary); // rekening utama tetap utama; ganti dengan memilih rekening lain
+      openModal('accModal');
+    }
+
+    function applyAccountsResult(res) {
+      accounts = res.accounts || [];
+      syncPrimaryToUser();
+      saveUser();
+      renderProfile();
+      renderUploadAccount();
+    }
+
+    async function submitAccount(e) {
+      e.preventDefault();
+      const id = document.getElementById('accId').value;
+      showLoading(true, 'Menyimpan rekening...');
+      try {
+        const res = await apiCall({
+          action: id ? 'updateAccount' : 'addAccount',
+          account_id: id,
+          nama_bank: document.getElementById('accBank').value,
+          no_rekening: document.getElementById('accRek').value,
+          atas_nama: document.getElementById('accAtas').value,
+          jadikan_utama: document.getElementById('accPrimary').checked
+        });
+        alert(res.message);
+        if (res.status === 'success') {
+          applyAccountsResult(res);
+          closeModal('accModal');
+        }
+      } catch (err) { notifyError(err, 'Gagal menyimpan rekening.'); }
+      showLoading(false);
+    }
+
+    async function useAccount(id) {
+      showLoading(true, 'Mengganti rekening pembayaran...');
+      try {
+        const res = await apiCall({ action: 'setPrimaryAccount', account_id: id });
+        if (res.status === 'success') applyAccountsResult(res); else alert(res.message);
+      } catch (err) { notifyError(err, 'Gagal mengganti rekening.'); }
+      showLoading(false);
+    }
+
+    async function removeAccount(id) {
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      if (!confirm(`Hapus rekening ${acc.nama_bank} ${acc.no_rekening}?`)) return;
+      showLoading(true, 'Menghapus rekening...');
+      try {
+        const res = await apiCall({ action: 'deleteAccount', account_id: id });
+        if (res.status === 'success') applyAccountsResult(res);
+        else alert(res.message);
+      } catch (err) { notifyError(err, 'Gagal menghapus rekening.'); }
+      showLoading(false);
+    }
+
+    // ---------- Admin: ACC & Tolak ----------
     function openPayModal(p) {
       document.getElementById('payPhotoId').value = p.id;
       document.getElementById('payNominal').value = '';
       document.getElementById('payNote').value = '';
+      const rek = p.no_account
+        ? `<p class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Penjual belum punya rekening aktif</p>`
+        : `<p><b>Transfer ke:</b> ${escapeHtml(p.user_bank)} — <span class="font-mono font-bold">${escapeHtml(p.user_rek)}</span></p>
+           ${p.user_atas_nama ? `<p><b>Atas nama:</b> ${escapeHtml(p.user_atas_nama)}</p>` : ''}`;
       document.getElementById('payModalInfo').innerHTML = `
         <p><b>Foto:</b> ${escapeHtml(p.judul)}</p>
         <p><b>Penjual:</b> ${escapeHtml(p.user_nama)}</p>
-        <p><b>Transfer ke:</b> ${escapeHtml(p.user_bank)} — <span class="font-mono font-bold">${escapeHtml(p.user_rek)}</span></p>
-        ${p.face_photo_url ? `<div class="pt-1.5 flex items-center gap-2"><img src="${p.face_photo_url}" class="w-12 h-12 rounded-xl object-cover border" alt="Selfie Penjual" /><span>Selfie verifikasi penjual</span></div>` : ''}
+        ${rek}
+        ${p.face_photo_url ? `<div class="pt-1.5 flex items-center gap-2"><img src="${escapeHtml(p.face_photo_url)}" class="w-12 h-12 rounded-xl object-cover border" alt="Selfie Penjual" /><span>Selfie verifikasi penjual</span></div>` : ''}
       `;
-      const m = document.getElementById('payModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closePayModal() {
-      const m = document.getElementById('payModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      openModal('payModal');
     }
 
     async function submitPayment(e) {
@@ -772,10 +1143,10 @@
         });
         alert(res.message);
         if (res.status === 'success') {
-          closePayModal();
+          closeModal('payModal');
           loadDashboard();
         }
-      } catch (err) { alert('Gagal menyimpan pembayaran.'); }
+      } catch (err) { notifyError(err, 'Gagal menyimpan pembayaran.'); }
       showLoading(false);
     }
 
@@ -786,15 +1157,7 @@
         <p><b>Foto:</b> ${escapeHtml(p.judul)}</p>
         <p><b>Penjual:</b> ${escapeHtml(p.user_nama)}</p>
       `;
-      const m = document.getElementById('rejectModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeRejectModal() {
-      const m = document.getElementById('rejectModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      openModal('rejectModal');
     }
 
     function setQuickReason(text) {
@@ -815,20 +1178,198 @@
         });
         alert(res.message);
         if (res.status === 'success') {
-          closeRejectModal();
+          closeModal('rejectModal');
           loadDashboard();
         }
-      } catch (err) { alert('Gagal menolak foto.'); }
+      } catch (err) { notifyError(err, 'Gagal menolak foto.'); }
       showLoading(false);
     }
 
-    async function markAllRead() {
-      showLoading(true, 'Memperbarui notifikasi...');
-      await apiCall({ action: 'markNotifRead', user_id: currentUser.id });
-      loadDashboard();
+    // ---------- Chat ----------
+    function setChatBadge(n) {
+      const badge = document.getElementById('chatBadge');
+      badge.textContent = n > 99 ? '99+' : n;
+      badge.classList.toggle('hidden', !n);
+      badge.classList.toggle('flex', !!n);
     }
 
-    if (currentUser) enterApp();
+    function populateChatPhotoSelect(photos) {
+      const sel = document.getElementById('chatPhotoRef');
+      const keep = sel.value;
+      sel.innerHTML = '<option value="">Tanpa referensi foto</option>' + photos.map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.judul)} (${escapeHtml(p.status)})</option>`
+      ).join('');
+      if (keep && photos.some(p => p.id === keep)) sel.value = keep;
+    }
+
+    function openChatTab() {
+      const isAdmin = currentUser.role === 'admin';
+      const showThreads = isAdmin && !chatThreadId;
+      document.getElementById('chatThreadsBox').classList.toggle('hidden', !showThreads);
+      document.getElementById('chatConvBox').classList.toggle('hidden', showThreads);
+      document.getElementById('chatBackBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('chatUserFields').classList.toggle('hidden', isAdmin);
+      if (showThreads) loadThreads(false); else loadChat(false);
+    }
+
+    async function loadThreads(silent) {
+      if (!silent) showLoading(true, 'Memuat chat...');
+      try {
+        const res = await apiCall({ action: 'getChatThreads' });
+        if (res.status === 'success') {
+          renderThreads(res.threads || []);
+          setChatBadge(res.chat_unread || 0);
+        } else if (!silent) alert(res.message);
+      } catch (err) { if (!silent) notifyError(err, 'Gagal memuat chat.'); }
+      if (!silent) showLoading(false);
+    }
+
+    function renderThreads(threads) {
+      const list = document.getElementById('chatThreadList');
+      if (threads.length === 0) {
+        list.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">Belum ada chat dari user.</div>`;
+        return;
+      }
+      list.innerHTML = threads.map(t => `
+        <button onclick="openThread('${escapeHtml(t.user_id)}')" class="tap-btn w-full text-left p-3 rounded-2xl border ${t.unread ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'} flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-user"></i></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(t.nama)}</p>
+              <span class="text-[10px] text-slate-400 shrink-0">${fmtTime(t.last_at)}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">${t.last_sender === 'admin' ? 'Anda: ' : ''}${escapeHtml(t.last_message)}</p>
+          </div>
+          ${t.unread ? `<span class="bg-rose-500 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shrink-0">${t.unread}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function openThread(userId) {
+      chatThreadId = userId;
+      lastChatSig = '';
+      document.getElementById('chatMessages').innerHTML = '';
+      openChatTab();
+    }
+
+    function closeThread() {
+      chatThreadId = null;
+      lastChatSig = '';
+      openChatTab();
+    }
+
+    async function loadChat(silent) {
+      if (!silent) showLoading(true, 'Memuat chat...');
+      try {
+        const res = await apiCall({ action: 'getChat', thread_user_id: chatThreadId || '' });
+        if (res.status === 'success') {
+          const isAdmin = currentUser.role === 'admin';
+          document.getElementById('chatConvTitle').textContent = isAdmin ? res.thread_nama : 'Chat dengan Admin';
+          document.getElementById('chatConvSub').textContent = isAdmin
+            ? 'Balas pesan user terkait pengembalian foto / uang.'
+            : 'Ajukan pengembalian foto atau uang di sini.';
+
+          const sig = res.messages.length + ':' + res.messages.map(m => m.is_read ? 1 : 0).join('');
+          if (!silent || sig !== lastChatSig) {
+            renderChat(res.messages);
+            const box = document.getElementById('chatMessages');
+            box.scrollTop = box.scrollHeight;
+          }
+          lastChatSig = sig;
+
+          if (res.unread > 0) {
+            const r = await apiCall({ action: 'markChatRead', thread_user_id: chatThreadId || '' });
+            if (r.status === 'success') setChatBadge(r.chat_unread || 0);
+          }
+        } else if (!silent) {
+          alert(res.message);
+        }
+      } catch (err) { if (!silent) notifyError(err, 'Gagal memuat chat.'); }
+      if (!silent) showLoading(false);
+    }
+
+    function renderChat(messages) {
+      const box = document.getElementById('chatMessages');
+      const myRole = currentUser.role === 'admin' ? 'admin' : 'user';
+      if (messages.length === 0) {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-center text-slate-400 text-xs px-6">Belum ada pesan. Tulis pesan di bawah untuk memulai percakapan.</div>`;
+        return;
+      }
+      box.innerHTML = messages.map(m => {
+        const mine = m.sender_role === myRole;
+        const sender = m.sender_role === 'admin' ? 'Admin' : m.sender_nama;
+        return `
+          <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3 py-2 text-sm ${mine ? 'bg-indigo-600 text-white rounded-br-md' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-md'}">
+              ${mine ? '' : `<p class="text-[10px] font-bold mb-0.5 text-indigo-600">${escapeHtml(sender)}</p>`}
+              ${m.kategori ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 ${mine ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700'}">${escapeHtml(m.kategori)}</span>` : ''}
+              ${m.photo_judul ? `<p class="text-[11px] mb-1 opacity-80"><i class="fa-solid fa-image mr-1"></i>${escapeHtml(m.photo_judul)}</p>` : ''}
+              <p class="whitespace-pre-wrap break-words">${escapeHtml(m.pesan)}</p>
+              <p class="text-[9px] mt-1 opacity-70 text-right">${fmtTime(m.created_at)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleSendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const pesan = input.value.trim();
+      if (!pesan) return;
+
+      const isAdmin = currentUser.role === 'admin';
+      const payload = { action: 'sendChat', thread_user_id: chatThreadId || '', pesan: pesan };
+      if (!isAdmin) {
+        payload.kategori = document.getElementById('chatKategori').value;
+        payload.photo_id = document.getElementById('chatPhotoRef').value;
+      }
+
+      showLoading(true, 'Mengirim pesan...');
+      try {
+        const res = await apiCall(payload);
+        if (res.status === 'success') {
+          input.value = '';
+          await loadChat(true);
+        } else {
+          alert(res.message);
+        }
+      } catch (err) { notifyError(err, 'Gagal mengirim pesan.'); }
+      showLoading(false);
+    }
+
+    // ---------- Polling ringan (chat & badge) ----------
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(pollTick, 15000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    async function pollTick() {
+      if (!currentUser || document.hidden) return;
+      if (document.getElementById('appScreen').classList.contains('hidden')) return;
+      try {
+        if (currentTab === 'chat') {
+          if (currentUser.role === 'admin' && !chatThreadId) await loadThreads(true);
+          else await loadChat(true);
+        } else {
+          const res = await apiCall({ action: 'getChatUnread' });
+          if (res.status === 'success') setChatBadge(res.chat_unread || 0);
+        }
+      } catch (err) { /* abaikan error polling */ }
+    }
+
+    // ---------- Start ----------
+    if (currentUser && currentUser.token) {
+      enterApp();
+    } else if (currentUser) {
+      // sesi lama (tanpa token) -> wajib login ulang
+      localStorage.removeItem('jualfoto_user');
+      currentUser = null;
+    }
   </script>
 </body>
 </html>
